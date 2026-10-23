@@ -61,7 +61,7 @@ const Home = () => {
                   animate={{ opacity:1}}
                   transition={{ duration: 0.8 }}
                className='text-gray-500 mt-6 max-w-2xl mx-auto text-lg'>
-                  Role-based mock interviews with smart follow-ups, adaptive difficulty and real-time performance evaluation.
+                  Role-based mock interviews with voice questions, timed answers and instant AI performance evaluation.
           </motion.p>
 
         <div className='flex flex-wrap justify-center gap-4 mt-10'>
@@ -109,7 +109,7 @@ const Home = () => {
                   icon:<BsRobot size={24} />,
                   step: "STEP 2",
                   title: "Smart Voice Interview",
-                  desc: "Dynamic follow-up questions based on your answers."
+                  desc: "Questions tailored to your role, resume and experience level."
                 },
                 {
                   icon:<BsRobot size={24} />,

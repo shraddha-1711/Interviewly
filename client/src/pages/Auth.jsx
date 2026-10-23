@@ -4,6 +4,7 @@ import { BsRobot } from 'react-icons/bs';
 import { IoSparkles } from 'react-icons/io5';
 import { motion } from "motion/react";
 import { FcGoogle } from "react-icons/fc";
+import { toast } from "react-toastify";
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth, provider } from "../utils/firebase";
 import { ServerUrl } from '../App';
@@ -31,12 +32,13 @@ function Auth({isModel = false}) {
           },
           { withCredentials: true }
         );
-        console.log(result.data);   // 👈 Add this
+
         dispatch(setUserData(result.data))
-      } catch (error) {
-        console.log(error)
-        dispatch(setUserData(null))
-      }
+   } catch (error) {
+    console.log(error)
+    toast.error(error.response?.data?.message || "Login failed. Please try again.")
+    dispatch(setUserData(null))
+}
   }
 
   return (

@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import axios from 'axios';
 import { ServerUrl } from '../App';
 import { setUserData } from '../redux/userSlice.js';
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 const Pricing = () => {
@@ -52,54 +52,63 @@ const Pricing = () => {
       features: [
         "650 AI Interview Credits",
         "Advance AI Feedback",
-        "Skill Trend Analysis",
-        "Priority AI Processing",
+        "Performance Trend Chart",
+        "Downloadable PDF Report",
       ],
       badge: "Best Value",
     }
   ];
 
   const handlePayment = async (plan) => {
-    try {
-      setLoadingPlan(plan.id);
+  try {
+    setLoadingPlan(plan.id);
 
-      const amount =
-        plan.id === "basic" ? 100 :
-        plan.id === "pro" ? 500 : 0;
+    const result = await axios.post(
+      ServerUrl + "/api/payment/order",
+      { planId: plan.id },
+      { withCredentials: true }
+    );
 
-      const result = await axios.post(ServerUrl + "/api/payment/order", {
-        planId: plan.id,
-        amount: amount,
-        credits: plan.credits,
-      }, { withCredentials: true });
+    const options = {
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      amount: result.data.amount,
+      currency: "INR",
+      name: "Interviewly",
+      description: `${plan.name} - ${plan.credits} Credits`,
+      order_id: result.data.id,
 
-      const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-        amount: result.data.amount,
-        currency: "INR",
-        name: "Interviewly",
-        description: `${plan.name} - ${plan.credits} Credits`,
-        order_id: result.data.id,
-
-        handler: async function (response) {
-          const verifypay = await axios.post(ServerUrl + "/api/payment/verify", response, { withCredentials: true });
+      handler: async function (response) {
+        try {
+          const verifypay = await axios.post(
+            ServerUrl + "/api/payment/verify",
+            response,
+            { withCredentials: true }
+          );
           dispatch(setUserData(verifypay.data.user));
           toast.success("Payment successful! 🎉 Credits Added!");
           navigate("/");
-        },
-        theme: {
-          color: "#10b981",
-        },
-      };
+        } catch (error) {
+          toast.error(
+            error.response?.data?.message ||
+              "Payment verification failed. If money was deducted, please contact support."
+          );
+        }
+      },
+      modal: { ondismiss: () => setLoadingPlan(null) },
+      theme: { color: "#10b981" },
+    };
 
-      const rzp = new window.Razorpay(options);
-      rzp.open();
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoadingPlan(null);
-    }
-  };
+    const rzp = new window.Razorpay(options);
+    rzp.on("payment.failed", (resp) => {
+      toast.error(resp.error?.description || "Payment failed.");
+    });
+    rzp.open();
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Could not start payment.");
+  } finally {
+    setLoadingPlan(null);
+  }
+};
 
   return (
     <div className='min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50 py-16 px-6'>

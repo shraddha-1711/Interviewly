@@ -75,14 +75,14 @@ const InterviewHistory = () => {
                   <div className='flex items-center gap-6'>
                     <div className='text-right'>
                       <p className='text-xl font-bold text-emerald-600'>
-                        {item.finalScore || 0}/10
+                        {Number(item.finalScore || 0).toFixed(1)}/10
                       </p>
                       <p className='text-xs text-gray-400'>
                         Overall Score
                       </p>
                     </div>
 
-                    <span className={`px-4 py-1 rounded-full text-xs font-medium ${item.status == "completed" ? "bg-emerald-100 text-emerald-700" : "bg-yellow-100 text-yellow-700"}`}>
+                    <span className={`px-4 py-1 rounded-full text-xs font-medium ${item.status === "Completed" ? "bg-emerald-100 text-emerald-700" : "bg-yellow-100 text-yellow-700"}`}>
                       {item.status}
                     </span>
                   </div>
