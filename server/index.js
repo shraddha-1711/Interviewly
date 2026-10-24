@@ -15,12 +15,14 @@ const app = express();
 // Needed so secure cookies work behind Render/Railway/Heroku proxies
 app.set("trust proxy", 1);
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.CLIENT_URL,
+].filter(Boolean);
+
 app.use(
     cors({
-        origin: [
-            "http://localhost:5173",
-            "https://interviewly-1twgrvc2u-garjeshraddha0-6535s-projects.vercel.app"
-        ],
+        origin: allowedOrigins,
         credentials: true,
     })
 );
